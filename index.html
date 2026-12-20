@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Morocco Explorer</title>
+  <meta name="description" content="Pick a city, save what you love, and get a day-by-day Morocco route. In English, Français and العربية." />
+  <meta name="theme-color" content="#14133F" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%2314133F'/%3E%3Cpath fill='%23F4B41F' d='M7 7h10v10H7zM12 3.5 20.5 12 12 20.5 3.5 12z'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="vendor/leaflet/leaflet.css" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+<!-- shared icons -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="M3.5 3.5h17v17h-17zM12 .5 23.5 12 12 23.5.5 12z"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></symbol>
+</svg>
+
+<a class="skip" href="#explore" data-i18n="nav.skip">Skip to content</a>
+
+<!-- ═════════ NAV ═════════ -->
+<header class="nav" id="nav">
+  <a class="brand" href="#top" aria-label="Morocco Explorer">
+    <svg class="brand-star" aria-hidden="true"><use href="#i-star"/></svg>
+    <span class="brand-name">Morocco Explorer</span>
+  </a>
+  <nav class="nav-links" id="navLinks" aria-label="Main">
+    <a href="#explore" data-i18n="nav.explore">Explore</a>
+    <a href="#map" data-i18n="nav.map">Map</a>
+    <a href="#planner" data-i18n="nav.planner">Trip planner</a>
+    <a href="#quiz" data-i18n="nav.quiz">Quiz</a>
+    <a href="#guide" data-i18n="nav.guide">Guide</a>
+    <a href="#numbers" data-i18n="nav.numbers">Numbers</a>
+  </nav>
+  <div class="nav-tools">
+    <div class="lang" role="group" aria-label="Language">
+      <button type="button" data-lang="en" lang="en">EN</button>
+      <button type="button" data-lang="fr" lang="fr">FR</button>
+      <button type="button" data-lang="ar" lang="ar">ع</button>
+    </div>
+    <button type="button" class="saved-btn" id="savedBtn" aria-haspopup="dialog">
+      <svg class="ico" aria-hidden="true"><use href="#i-heart"/></svg>
+      <span class="saved-label" data-i18n="nav.saved">Saved</span>
+      <b class="saved-count" id="savedCount">0</b>
+    </button>
+    <button type="button" class="burger" id="burger" aria-expanded="false" aria-controls="navLinks" data-i18n-aria="nav.menu" aria-label="Menu"><span></span><span></span></button>
+  </div>
+</header>
+
+<main id="top">
+
+<!-- ═════════ HERO: nine doors ═════════ -->
+<section class="hero" id="hero">
+  <div class="hero-head">
+    <h1 data-i18n="hero.title">Morocco, one door at a time.</h1>
+    <div class="hero-side">
+      <p data-i18n="hero.sub">Nine places, each with its own colour. Open a door, save what you love, and we will build the route.</p>
+      <div class="hero-cta">
+        <a class="btn btn-saffron" href="#planner" data-i18n="hero.cta1">Plan a trip</a>
+        <a class="btn btn-ghost" href="#quiz" data-i18n="hero.cta2">Take the quiz</a>
+      </div>
+    </div>
+  </div>
+  <div class="doors" id="doors" role="list" data-i18n-aria="hero.doors" aria-label="Destinations"></div>
+</section>
+
+<!-- ═════════ EXPLORE ═════════ -->
+<section class="sec sec-plaster" id="explore">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2 data-i18n="explore.title">Find your kind of Morocco</h2>
+      <p data-i18n="explore.sub">Choose what you are into and when you are going. The places reorder themselves.</p>
+    </div>
+
+    <div class="controls">
+      <fieldset class="ctl">
+        <legend data-i18n="explore.interests">What are you into?</legend>
+        <div class="chips" id="chips"></div>
+      </fieldset>
+      <fieldset class="ctl">
+        <legend data-i18n="explore.month">When are you going?</legend>
+        <div class="monthpick" id="monthPick"></div>
+      </fieldset>
+    </div>
+
+    <div class="result-line">
+      <p id="resultLine" aria-live="polite"></p>
+      <button type="button" class="link-btn" id="resetFilters" data-i18n="explore.reset" hidden>Clear choices</button>
+    </div>
+
+    <div class="tiles" id="tiles"></div>
+  </div>
+</section>
+
+<!-- ═════════ MAP ═════════ -->
+<section class="sec sec-night" id="map">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2 data-i18n="map.title">The country at a glance</h2>
+      <p data-i18n="map.sub">Every door on the map. Pick two places to see how long the drive is.</p>
+    </div>
+
+    <div class="map-layout">
+      <div class="map-side">
+        <ul class="map-list" id="mapList"></ul>
+        <div class="drive">
+          <h3 data-i18n="map.driveTitle">How far is it?</h3>
+          <div class="drive-row">
+            <label><span data-i18n="map.from">From</span>
+              <select id="driveFrom"></select></label>
+            <label><span data-i18n="map.to">To</span>
+              <select id="driveTo"></select></label>
+          </div>
+          <p class="drive-out" id="driveOut" aria-live="polite"></p>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="streetToggle" />
+          <span data-i18n="map.street">Show street map</span>
+          <small data-i18n="map.streetNote">Needs an internet connection</small>
+        </label>
+      </div>
+      <div class="map-frame">
+        <div id="mapCanvas" class="mapcanvas" role="application" data-i18n-aria="map.aria" aria-label="Map of Morocco"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═════════ PLANNER ═════════ -->
+<section class="sec sec-plaster" id="planner">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2 data-i18n="plan.title">Your route, day by day</h2>
+      <p data-i18n="plan.sub">Change anything on the left and the trip rebuilds itself: the cities, the order, the drives and a rough budget.</p>
+    </div>
+
+    <div class="planner">
+      <form class="plan-form" id="planForm" onsubmit="return false">
+        <fieldset>
+          <legend data-i18n="plan.style">Travel style</legend>
+          <div class="style-grid" id="styleGrid"></div>
+        </fieldset>
+
+        <div class="field">
+          <label for="pDays"><span data-i18n="plan.days">Length of trip</span> <output id="pDaysOut">7</output></label>
+          <input type="range" id="pDays" min="3" max="14" value="7" />
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="pMonth" data-i18n="plan.month">Month</label>
+            <select id="pMonth"></select>
+          </div>
+          <div class="field">
+            <label for="pArrive" data-i18n="plan.arrive">Arriving in</label>
+            <select id="pArrive"></select>
+          </div>
+        </div>
+
+        <fieldset>
+          <legend data-i18n="plan.budget">Budget per day</legend>
+          <div class="seg" id="segBudget"></div>
+        </fieldset>
+        <fieldset>
+          <legend data-i18n="plan.pace">Pace</legend>
+          <div class="seg" id="segPace"></div>
+        </fieldset>
+
+        <div class="field" id="pMustWrap" hidden>
+          <span class="lbl" data-i18n="plan.must">Must include</span>
+          <div class="chips" id="pMust"></div>
+        </div>
+
+        <label class="check"><input type="checkbox" id="pLoop" checked /> <span data-i18n="plan.loop">End where I started</span></label>
+        <label class="check" id="pSavedWrap"><input type="checkbox" id="pSaved" checked /> <span><span data-i18n="plan.useSaved">Include my saved places</span> (<b id="pSavedN">0</b>)</span></label>
+      </form>
+
+      <div class="plan-out" id="planOut" aria-live="polite"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═════════ QUIZ ═════════ -->
+<section class="sec sec-cobalt" id="quiz">
+  <div class="wrap wrap-narrow">
+    <div class="sec-head">
+      <h2 data-i18n="quiz.title">Which door is yours?</h2>
+      <p data-i18n="quiz.sub">Six questions, no wrong answers. You get your top three places.</p>
+    </div>
+    <div class="quiz" id="quizBox" aria-live="polite"></div>
+  </div>
+</section>
+
+<!-- ═════════ GUIDE ═════════ -->
+<section class="sec sec-plaster" id="guide">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2 data-i18n="guide.title">Before you land</h2>
+      <p data-i18n="guide.sub">What to eat, a few words of Darija, and the practical things that save you an awkward moment.</p>
+    </div>
+
+    <h3 class="sub-h" data-i18n="guide.eat">What to eat</h3>
+    <div class="dishes" id="dishes"></div>
+
+    <div>
+      <div>
+        <h3 class="sub-h" data-i18n="guide.say">Say it in Darija</h3>
+        <ul class="phrases" id="phrases"></ul>
+      </div>
+      <div>
+        <h3 class="sub-h" data-i18n="guide.know">Good to know</h3>
+        <dl class="tips" id="tips"></dl>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═════════ NUMBERS ═════════ -->
+<section class="sec sec-night" id="numbers">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2 data-i18n="num.title">Morocco in numbers</h2>
+      <p data-i18n="num.sub">Real visitor figures, and our own season guide for each place.</p>
+    </div>
+
+    <div class="num-grid">
+      <div class="num-block">
+        <h3 id="arrHeading"></h3>
+        <div class="arrivals" id="arrivals"></div>
+        <p class="note" data-i18n="num.arrNote">2020 to 2022 are left out because of the pandemic. Source: Morocco’s tourism ministry, reported in January 2026.</p>
+      </div>
+
+      <div class="num-block">
+        <h3 data-i18n="num.heatTitle">When each place is at its best</h3>
+        <div class="heat" id="heat" role="table"></div>
+        <div class="heat-legend" aria-hidden="true">
+          <span data-i18n="num.harsh">Harsh</span>
+          <i style="--a:.2"></i><i style="--a:.4"></i><i style="--a:.6"></i><i style="--a:.8"></i><i style="--a:1"></i>
+          <span data-i18n="num.ideal">Ideal</span>
+        </div>
+        <p class="note" data-i18n="num.heatNote">Comfort index from typical weather, our own estimate. Check forecasts before you book.</p>
+      </div>
+    </div>
+
+    <div class="unesco">
+      <h3 id="unescoHeading"></h3>
+      <ul id="unescoList"></ul>
+      <p class="note"><span data-i18n="num.unescoNote">Source: UNESCO World Heritage Centre.</span> <span data-i18n="num.wc">Morocco will also co-host the 2030 FIFA World Cup with Spain and Portugal.</span></p>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="footer">
+  <div class="wrap foot">
+    <div class="foot-brand">
+      <span class="brand"><svg class="brand-star" aria-hidden="true"><use href="#i-star"/></svg><span class="brand-name">Morocco Explorer</span></span>
+      <p data-i18n="foot.tag">A trip planner for the kingdom, built as a student project.</p>
+    </div>
+    <nav class="foot-links" aria-label="Footer">
+      <a href="#explore" data-i18n="nav.explore">Explore</a>
+      <a href="#map" data-i18n="nav.map">Map</a>
+      <a href="#planner" data-i18n="nav.planner">Trip planner</a>
+      <a href="#quiz" data-i18n="nav.quiz">Quiz</a>
+    </nav>
+    <p class="foot-note" data-i18n="foot.note">Budgets and seasons are estimates. Photos are the project’s own.</p>
+  </div>
+</footer>
+
+<!-- ═════════ DRAWERS ═════════ -->
+<div class="scrim" id="scrim" hidden></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle" tabindex="-1" hidden></aside>
+<aside class="drawer drawer-sm" id="savedDrawer" role="dialog" aria-modal="true" aria-labelledby="savedTitle" tabindex="-1" hidden></aside>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="vendor/leaflet/leaflet.js"></script>
+<script src="js/geo.js"></script>
+<script src="js/data.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/map.js"></script>
+<script src="js/planner.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
